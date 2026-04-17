@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus Zero | Real-Time Engine</title>
+    <style>
+        :root { --phi: 1.618; --dark: #0a0a0c; --neon: #00ffcc; }
+        body { 
+            background: var(--dark); color: #fff; font-family: monospace;
+            display: grid; grid-template-columns: 1fr; justify-items: center; margin: 0;
+        }
+        #container { width: calc(80vw); margin-top: 50px; }
+        canvas { 
+            border: 1px solid #333; background: #000; 
+            box-shadow: 0 0 20px rgba(0,255,204,0.1); width: 100%;
+        }
+        .stats { color: var(--neon); font-size: 1.2rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div class="stats">ENGINE STATUS: <span id="status">IDLE</span> | VAL: <span id="val">0.0</span></div>
+        <canvas id="simCanvas" width="1200" height="400"></canvas>
+        <button onclick="startSim()" style="margin-top:20px; padding:10px; background:var(--neon); border:none; cursor:pointer;">INICIAR DANZA</button>
+    </div>
+
+    <script>
+       let socket;
+       let points = [];
+       const canvas = document.getElementById('simCanvas');
+       const ctx = canvas.getContext('2d');
+
+       function startSim() {
+           console.log("Iniciando motor Nexus Zero...");
+           const wsUrl = `ws://${window.location.host}/ws`;
+           
+           socket = new WebSocket(wsUrl);
+           
+           socket.onopen = () => {
+               console.log("Túnel establecido con el backend Rust");
+               document.getElementById('status').innerText = 'RUNNING';
+           };
+
+           socket.onmessage = (event) => {
+               const data = JSON.parse(event.data);
+               document.getElementById('val').innerText = data.val.toFixed(4);
+               
+               // Ajuste de escala: x aumenta con step, y se centra en el canvas
+               // Multiplicamos val por 100 para que la onda sea visible
+               const nextX = (data.step * 40) % canvas.width;
+               const nextY = 200 - (data.val * 150); 
+               
+               points.push({x: nextX, y: nextY});
+               
+               // Si el dibujo llega al final, limpiamos para empezar de nuevo
+               if (nextX < 1) points = []; 
+               if (points.length > 800) points.shift();
+               
+               draw();
+           };
+       }
+
+       function draw() {
+           // Fondo negro con estela leve
+           ctx.fillStyle = 'rgba(10, 10, 12, 0.2)';
+           ctx.fillRect(0, 0, canvas.width, canvas.height);
+           
+           ctx.strokeStyle = '#00ffcc';
+           ctx.lineWidth = 3;
+           ctx.lineJoin = 'round';
+           ctx.beginPath();
+           
+           for(let i=0; i < points.length; i++) {
+               const p = points[i];
+               if(i === 0) ctx.moveTo(p.x, p.y);
+               else ctx.lineTo(p.x, p.y);
+           }
+           ctx.stroke();
+       }
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# --- RUST / CARGO ---
+# Ignorar el directorio de compilación (binarios y artefactos)
+/target/
+
+# --- ARCHIVOS DE ENTORNO / SEGURIDAD ---
+# Ignorar archivos de variables de entorno (donde podrías guardar tokens)
+.env
+.env.local
+
+# --- SISTEMA OPERATIVO ---
+# Windows
+Thumbs.db
+desktop.ini
+# macOS
+.DS_Store
+
+# --- IDEs ---
+# Visual Studio Code
+.vscode/
+# IntelliJ / RustRover
+.idea/
+*.iml
+
+# --- LOGS ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
